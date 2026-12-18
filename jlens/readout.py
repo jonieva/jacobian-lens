@@ -20,6 +20,7 @@ from typing import Any
 
 import torch
 
+from jlens.hf import HFLensModel
 from jlens.hooks import ActivationRecorder
 from jlens.lens import JacobianLens
 from jlens.protocol import LensModel
@@ -149,7 +150,7 @@ def extract_position_readout(
 
 @torch.no_grad()
 def extract_residuals_at_position(
-    model: LensModel,
+    model: HFLensModel,
     lens: JacobianLens,
     full_prompt: str,
     position: int,

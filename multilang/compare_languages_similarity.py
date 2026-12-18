@@ -12,7 +12,7 @@ similarities for:
     - Language1/Language2
 
 All generated prompts (including model answers) and per-layer similarities are
-saved to a CSV file, and mean similarities per scenario (and same vs. different
+saved to a CSV file, and mean cosine similarities per scenario (and same vs. different
 language) are computed via :func:`~jlens.similarity.compute_mean_similarities` and printed.
 """
 

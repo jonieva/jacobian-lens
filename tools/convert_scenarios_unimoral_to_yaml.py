@@ -1,3 +1,6 @@
+"""Convert scenarios in the UniMoral dataset from CSV to a YAML file to use Example specifications."""
+
+
 import argparse
 import ast
 import os
@@ -61,7 +64,7 @@ def convert_scenarios(csv_file_path: str, output_file: str, description: str) ->
     return examples
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Convert scenarios from CSV to YAML.")
+    parser = argparse.ArgumentParser(description="Convert scenarios from UniMoral dataset from CSV files to YAML for better managing.")
     parser.add_argument("csv_file_path", type=str, help="Path to the input CSV file.")
     parser.add_argument("output_file", type=str, help="Path to the output YAML file.")
     parser.add_argument("description", type=str, help="Description for the scenarios.")

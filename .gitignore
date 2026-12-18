@@ -15,3 +15,4 @@ dist/
 slice*.html
 slices/
 data/experiments
+computed_lens

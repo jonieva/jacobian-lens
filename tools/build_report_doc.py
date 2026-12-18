@@ -1,3 +1,29 @@
+"""Generate a formatted Word (.docx) report of the cross-lingual Jacobian Lens study.
+
+Builds ``Crosslingual_Jacobian_Lens_Experiments_Report.docx`` in the current
+working directory summarizing the post-reasoning residual
+similarity experiments across 294 matched English and
+Spanish moral dilemmas.
+
+The generated report includes:
+    1. Executive summary and key findings callout.
+    2. Experimental setup and methodology (model, Jacobian Lens formulation,
+       dataset/prompt format, and pairwise conditions).
+    3. Results, summary statistics tables (original English lens vs. bilingual
+       50/50 lens, and decision-agreement breakdown), and embedded figures.
+    4. Mechanistic interpretability discussion.
+    5. Instructions for importing the ``.docx`` file into Google Docs.
+
+Expected optional figure inputs (embedded automatically if present):
+    - ``report_figures/fig1_original_lens.png``
+    - ``report_figures/fig2_multilang_lens.png``
+    - ``report_figures/fig3_lens_comparison.png``
+    - ``report_figures/fig4_decision_alignment.png``
+    - ``report_figures/fig5_raw_vs_transported.png``
+
+Requires ``python-docx``.
+"""
+
 import os
 from pathlib import Path
 import docx
@@ -7,16 +33,42 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 
-def set_cell_background(cell, fill_hex):
+def _set_cell_background(cell, fill_hex):
+    """Apply a solid background fill color to a ``python-docx`` table cell.
+
+    Parameters
+    ----------
+    cell:
+        Target ``docx.table._Cell`` instance.
+    fill_hex:
+        Six-character hexadecimal RGB color string without a leading ``#``
+        (e.g. ``"F0F4F8"``).
+    """
     tcPr = cell._tc.get_or_add_tcPr()
     tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>'))
 
-def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
+def _set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
+    """Set inner padding margins on a ``python-docx`` table cell.
+
+    Parameters
+    ----------
+    cell:
+        Target ``docx.table._Cell`` instance.
+    top, bottom, left, right:
+        Cell padding in twips (``dxa``, where 1440 twips = 1 inch).
+    """
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = parse_xml(f'<w:tcMar {nsdecls("w")}><w:top w:w="{top}" w:type="dxa"/><w:bottom w:w="{bottom}" w:type="dxa"/><w:left w:w="{left}" w:type="dxa"/><w:right w:w="{right}" w:type="dxa"/></w:tcMar>')
     tcPr.append(tcMar)
 
 def create_report():
+    """Build and save ``Crosslingual_Jacobian_Lens_Experiments_Report.docx``.
+
+    Configures US Letter page layout with 1-inch margins, populates all report
+    sections, styled metadata/result tables, and callout boxes, embeds any
+    available PNG plots from ``report_figures/``, and writes the resulting
+    Word document to the current working directory.
+    """
     doc = docx.Document()
     
     # Page setup - 1 inch margins
@@ -72,10 +124,10 @@ def create_report():
         cell_k, cell_v = row.cells[0], row.cells[1]
         cell_k.width = Inches(2.0)
         cell_v.width = Inches(4.5)
-        set_cell_background(cell_k, "F0F4F8")
-        set_cell_background(cell_v, "F8FAFC")
-        set_cell_margins(cell_k, top=60, bottom=60, left=100, right=100)
-        set_cell_margins(cell_v, top=60, bottom=60, left=100, right=100)
+        _set_cell_background(cell_k, "F0F4F8")
+        _set_cell_background(cell_v, "F8FAFC")
+        _set_cell_margins(cell_k, top=60, bottom=60, left=100, right=100)
+        _set_cell_margins(cell_v, top=60, bottom=60, left=100, right=100)
         
         p_k = cell_k.paragraphs[0]
         p_k.paragraph_format.space_after = Pt(0)
@@ -96,6 +148,7 @@ def create_report():
 
     # Helper for Headings
     def add_h1(text):
+        """Append a styled top-level section heading kept with the following paragraph."""
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(16)
         p.paragraph_format.space_after = Pt(6)
@@ -108,6 +161,7 @@ def create_report():
         return p
 
     def add_h2(text):
+        """Append a styled subsection heading kept with the following paragraph."""
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(12)
         p.paragraph_format.space_after = Pt(4)
@@ -120,12 +174,13 @@ def create_report():
         return p
 
     def add_callout(text, title="KEY FINDING:"):
+        """Append a shaded single-cell callout box highlighting a key takeaway."""
         tbl = doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.rows[0].cells[0]
         c.width = Inches(6.5)
-        set_cell_background(c, "EEF4FB")
-        set_cell_margins(c, top=100, bottom=100, left=150, right=150)
+        _set_cell_background(c, "EEF4FB")
+        _set_cell_margins(c, top=100, bottom=100, left=150, right=150)
         p = c.paragraphs[0]
         p.paragraph_format.space_after = Pt(0)
         r_t = p.add_run(f"{title} ")
@@ -186,8 +241,8 @@ def create_report():
     tbl_p.alignment = WD_TABLE_ALIGNMENT.CENTER
     cp = tbl_p.rows[0].cells[0]
     cp.width = Inches(6.5)
-    set_cell_background(cp, "F4F6F9")
-    set_cell_margins(cp, top=80, bottom=80, left=120, right=120)
+    _set_cell_background(cp, "F4F6F9")
+    _set_cell_margins(cp, top=80, bottom=80, left=120, right=120)
     p_pr = cp.paragraphs[0]
     p_pr.paragraph_format.space_after = Pt(0)
     r_pr = p_pr.add_run(
@@ -273,8 +328,8 @@ def create_report():
     hdr_row = table_t1.rows[0]
     for idx, name in enumerate(headers_t1):
         cell = hdr_row.cells[idx]
-        set_cell_background(cell, "1B365D")
-        set_cell_margins(cell, top=80, bottom=80, left=80, right=80)
+        _set_cell_background(cell, "1B365D")
+        _set_cell_margins(cell, top=80, bottom=80, left=80, right=80)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_after = Pt(0)
@@ -299,8 +354,8 @@ def create_report():
         bg = "FFFFFF" if row_idx % 2 == 0 else "F4F6F9"
         for col_idx, val in enumerate(row_vals):
             cell = row.cells[col_idx]
-            set_cell_background(cell, bg)
-            set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
+            _set_cell_background(cell, bg)
+            _set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_after = Pt(0)
@@ -350,8 +405,8 @@ def create_report():
     hdr_row2 = table_t2.rows[0]
     for idx, name in enumerate(headers_t2):
         cell = hdr_row2.cells[idx]
-        set_cell_background(cell, "1B365D")
-        set_cell_margins(cell, top=80, bottom=80, left=80, right=80)
+        _set_cell_background(cell, "1B365D")
+        _set_cell_margins(cell, top=80, bottom=80, left=80, right=80)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_after = Pt(0)
@@ -376,8 +431,8 @@ def create_report():
         bg = "FFFFFF" if row_idx % 2 == 0 else "F4F6F9"
         for col_idx, val in enumerate(row_vals):
             cell = row.cells[col_idx]
-            set_cell_background(cell, bg)
-            set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
+            _set_cell_background(cell, bg)
+            _set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_after = Pt(0)
